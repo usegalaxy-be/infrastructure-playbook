@@ -111,7 +111,7 @@ tiaas_info:
 tiaas_galaxy_stylesheet: "{{ galaxy_server_dir }}/static/dist/base.css"
 
 tiaas_repo: "https://github.com/pauldg/tiaas2"
-tiaas_version: feature/add-email-logging
+tiaas_version: usegalaxy-be
 
 #location of the Galaxy BE custom TIAAS HTML template snippets:
 tiaas_templates_dir: files/tiaas/html
@@ -129,3 +129,5 @@ tiaas_other_config: |
   TIAAS_LATE_REQUEST_PREVENTION_DAYS = 0
   TIAAS_GDPR_AUTO_REDACT = False
   TIAAS_SHOW_ADVERTISING = False
+  TIAAS_STATUS_REQUIRE_LOGIN = True
+  TIAAS_STATUS_ADMIN_EMAILS = {{ vault_galaxy_admin_users.split(",") | map("trim") | list | to_json }}
