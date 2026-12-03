@@ -114,7 +114,7 @@ tiaas_repo: "https://github.com/pauldg/tiaas2"
 tiaas_version: usegalaxy-be
 
 #location of the Galaxy BE custom TIAAS HTML template snippets:
-tiaas_templates_dir: files/tiaas/html
+tiaas_templates_dir: "{{ inventory_dir }}/../files/tiaas/html"
 
 # Additional TIaaS configuration mainl;y for email settings
 tiaas_other_config: |
