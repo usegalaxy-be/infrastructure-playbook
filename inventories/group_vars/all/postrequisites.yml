@@ -94,8 +94,8 @@ tiaas_tiaas_use_sqlite: false  # disable and set options below as needed for Pos
 tiaas_tiaas_db_name: "{{vault_tiaas_tiaas_db_name}}"
 tiaas_tiaas_db_user: "{{vault_tiaas_tiaas_db_user}}"
 tiaas_tiaas_db_pass: "{{vault_tiaas_tiaas_db_pass}}"
-tiaas_tiaas_db_host: "{{vault_tiaas_tiaas_db_host}}"
-tiaas_tiaas_db_port: "{{vault_tiaas_tiaas_db_port}}"
+tiaas_tiaas_db_host: "{{ postgres_host }}"
+tiaas_tiaas_db_port: "{{ postgres_port }}"
 
 tiaas_show_username: true
 tiaas_send_email_to_requester: true
@@ -111,10 +111,10 @@ tiaas_info:
 tiaas_galaxy_stylesheet: "{{ galaxy_server_dir }}/static/dist/base.css"
 
 tiaas_repo: "https://github.com/pauldg/tiaas2"
-tiaas_version: feature/add-email-logging
+tiaas_version: usegalaxy-be
 
 #location of the Galaxy BE custom TIAAS HTML template snippets:
-tiaas_templates_dir: files/tiaas/html
+tiaas_templates_dir: "{{ inventory_dir }}/../files/tiaas/html"
 
 # Additional TIaaS configuration mainl;y for email settings
 tiaas_other_config: |
@@ -129,3 +129,5 @@ tiaas_other_config: |
   TIAAS_LATE_REQUEST_PREVENTION_DAYS = 0
   TIAAS_GDPR_AUTO_REDACT = False
   TIAAS_SHOW_ADVERTISING = False
+  TIAAS_STATUS_REQUIRE_LOGIN = True
+  TIAAS_STATUS_ADMIN_EMAILS = {{ vault_galaxy_admin_users.split(",") | map("trim") | list | to_json }}
