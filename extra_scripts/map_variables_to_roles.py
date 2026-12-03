@@ -83,7 +83,7 @@ ROLE_PREFIXES = {
     'telegraf_': 'dj-wasabi.telegraf',
     
     # TIaaS
-    'tiaas_': 'galaxyproject.tiaas2 / pdg.tiaas2',
+    'tiaas_': 'galaxyproject.tiaas2',
     
     # CVMFS
     'cvmfs_': 'galaxyproject.cvmfs',
