@@ -42,8 +42,8 @@ gxadmin_local_functions_src: files/gxadmin/gxadmin-local.sh
 
 tiaas_dir: /srv/tiaas
 
-# Variables from pdg.tiaas2 role defaults that the nginx template needs at
-# render time (before the tiaas2 role runs in 05-tiaas.yml).
+# Variables from the tiaas2 role defaults that the nginx template needs at
+# render time (before the tiaas2 role runs in 06-galaxy-postrequisites.yml).
 tiaas_socket: /run/tiaas.sock
 tiaas_socket_listen: "unix:{{ tiaas_socket }}"
 tiaas_static_dir: "{{ tiaas_dir }}/static"
