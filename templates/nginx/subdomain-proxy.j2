@@ -31,6 +31,9 @@ server {
     limit_req zone=per_address burst=400 nodelay;
     limit_req_status 429;
 
+    # No includeSubDomains: the interactive tool hosts on test use a self-signed certificate.
+    add_header Strict-Transport-Security "max-age=31536000" always;
+
     # Maintenance page, answered with 503 so monitors and API clients see the outage.
     # The flag file is managed by 00-proxy.yml --tags maintenance (nginx_maintenance_sites).
     error_page 503 @maintenance;
@@ -43,6 +46,8 @@ server {
         proxy_hide_header Expires;
         proxy_hide_header ETag;
         proxy_hide_header Last-Modified;
+        proxy_hide_header Strict-Transport-Security;
+        add_header Strict-Transport-Security "max-age=31536000" always;
         add_header Cache-Control "no-store" always;
         add_header Retry-After 300 always;
     }
