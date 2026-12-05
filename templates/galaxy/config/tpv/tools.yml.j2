@@ -297,6 +297,11 @@ tools:
   toolshed.g2.bx.psu.edu/repos/padge/mcdoe/mcdoe/.*:
     inherits: _conda_local
 
+  # Requires clipkit "1.3"; CVMFS only has 1.3.0, so lookup fell back to python:3.8.3.
+  toolshed.g2.bx.psu.edu/repos/padge/clipkit/clipkit/.*:
+    params:
+      container_override: [{type: singularity, shell: '/bin/bash', identifier: "/cvmfs/singularity.galaxyproject.org/all/clipkit:1.3.0--pyhdfd78af_0"}]
+
   # toolshed.g2.bx.psu.edu/repos/devteam/bowtie2/bowtie2/2.5.3+galaxy1:
   #   inherits: _conda_local
   #   cores: 4
