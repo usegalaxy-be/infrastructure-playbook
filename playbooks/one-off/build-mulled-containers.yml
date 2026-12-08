@@ -37,5 +37,11 @@
       - name: smap_design_0_1_0
         tool_xml: "{{ galaxy_shared_root }}/database/shed_data/toolshed.g2.bx.psu.edu/repos/ieguinoa/smap_design/fe9f46c3bd28/smap_design/smap_design.xml"
         extra_targets: [python=3.9.12, primer3-py=0.6.1, pandas=1.4.2, numpy=1.22.3, biopython=1.79, matplotlib=3.5.1, gffutils=0.10.1]
+      # get_sbml_model 0.4.2: python-libsbml 5.21.2 is only on conda-forge, so there is no BioContainer.
+      - name: get_sbml_model_0_4_2
+        tool_xml: "{{ galaxy_shared_root }}/database/shed_data/toolshed.g2.bx.psu.edu/repos/tduigou/get_sbml_model/01cb4c2b276c/get_sbml_model/get_sbml_model.xml"
+      # rpextractsink 6.8.2+galaxy2: the package is only on conda-forge; galaxy1 has the same requirement.
+      - name: rpextractsink_6_8_2
+        tool_xml: "{{ galaxy_shared_root }}/database/shed_data/toolshed.g2.bx.psu.edu/repos/tduigou/rpextractsink/b0164bf79695/rpextractsink/rpextractsink.xml"
   roles:
     - pdg.mulled_container
