@@ -21,6 +21,8 @@ galaxy_healthcheck_tools:
       "fasta_or_text|sequence": EASTEREGGEGG
   - tool_id: test-condor-singularity
     inputs: {}
+  - tool_id: test-container-resolve
+    inputs: {}
   - tool_id: test-condor-docker
     inputs: {}
   - tool_id: test-condor-conda
