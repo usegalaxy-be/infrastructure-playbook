@@ -39,6 +39,7 @@ galaxy_tool_config_files:
 # Test tools used by the job healthcheck (test also has the pulsar ones)
 galaxy_local_tools_env:
   - {file: tpv_test/test-condor-singularity.xml, section_name: "TPV test Tools", section_id: tpv_test}
+  - {file: tpv_test/test-container-resolve.xml,  section_name: "TPV test Tools", section_id: tpv_test}
   - {file: tpv_test/test-condor-docker.xml,      section_name: "TPV test Tools", section_id: tpv_test}
   - {file: tpv_test/test-condor-conda.xml,       section_name: "TPV test Tools", section_id: tpv_test}
   - {file: tpv_test/test-condor-gpu.xml,         section_name: "TPV test Tools", section_id: tpv_test}

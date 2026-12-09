@@ -934,6 +934,16 @@ tools:
       reject:
         - pulsar
 
+  # No container override: Galaxy must find samtools in /cvmfs/singularity.galaxyproject.org/all
+  # on the head node, like real tools do. If that lookup fails, the job gets the fallback
+  # container without samtools and errors.
+  test-container-resolve$:
+    scheduling:
+      require:
+        - singularity
+      reject:
+        - pulsar
+
   test-condor-docker:
     params:
       singularity_enabled: false

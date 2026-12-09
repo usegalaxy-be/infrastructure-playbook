@@ -54,6 +54,7 @@ galaxy_local_tools_env:
   - openfold3/openfold3.xml
   # TPV test tools (test-only): one per distinct routing destination
   - {file: tpv_test/test-condor-singularity.xml, section_name: "TPV test Tools", section_id: tpv_test}
+  - {file: tpv_test/test-container-resolve.xml,  section_name: "TPV test Tools", section_id: tpv_test}
   - {file: tpv_test/test-condor-docker.xml,      section_name: "TPV test Tools", section_id: tpv_test}
   - {file: tpv_test/test-condor-conda.xml,       section_name: "TPV test Tools", section_id: tpv_test}
   - {file: tpv_test/test-condor-gpu.xml,         section_name: "TPV test Tools", section_id: tpv_test}
@@ -126,6 +127,7 @@ tpv_dry_run: true
 tpv_dry_run_user: "tool_admin@test.be"
 tpv_dry_run_tools:
   - test-condor-singularity
+  - test-container-resolve
   - test-condor-docker
   - test-condor-conda
   # Pulsar being decommissioned — skip dry-run validation for now

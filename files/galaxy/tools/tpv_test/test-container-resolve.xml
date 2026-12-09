@@ -1,0 +1,13 @@
+<tool id="test-container-resolve" name="TPV test: container lookup" version="1.0" hidden="true">
+    <description>Checks that Galaxy finds the tool's container on CVMFS (admin use only)</description>
+    <requirements>
+        <requirement type="package" version="1.21">samtools</requirement>
+    </requirements>
+    <command><![CDATA[
+        samtools --version | head -n 1 > '$output'
+    ]]></command>
+    <inputs/>
+    <outputs>
+        <data name="output" format="txt" label="tpv-test-container-resolve"/>
+    </outputs>
+</tool>
