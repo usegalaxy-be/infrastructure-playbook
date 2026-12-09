@@ -1,0 +1,8 @@
+---
+# Config files Galaxy reloads without a restart: it watches every file in tool_config_file.
+- name: Deploy Galaxy config files that reload without a restart
+  ansible.builtin.template:
+    src: "{{ item.src }}"
+    dest: "{{ item.dest }}"
+    mode: "0640"
+  loop: "{{ galaxy_reload_config_templates }}"
