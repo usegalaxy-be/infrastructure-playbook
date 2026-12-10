@@ -309,21 +309,22 @@ Playbooks in `playbooks/daily/` are lightweight and safe to run frequently witho
 
 | Playbook | Purpose |
 |----------|---------|
-| `daily-galaxy-config.yml` | Push configuration changes (galaxy.yml, job_conf.xml, tool panel) without reinstalling dependencies or restarting services. Use after any config file edit. |
+| `daily-galaxy-config.yml` | Push configuration changes (galaxy.yml, job conf, other config files) without reinstalling dependencies. Restarts Galaxy when one of the files in `galaxy_config_files` or `galaxy_config_templates` changes. |
+| `daily-galaxy-reload-config.yml` | Push the files Galaxy reloads by itself: TPV rules and the tool panel files (`galaxy_reload_config_templates`). Lints TPV first. Does not restart Galaxy. Use when only these files change. |
 | `daily-galaxy-handlers.yml` | Restart Galaxy handler processes and reload systemd units only. Use when config has already been pushed and a service reload is all that's needed. |
 | `daily-galaxy-install-deps.yml` | Fetch and install Galaxy Python dependencies (`galaxy_fetch_dependencies: yes`). Use after a Galaxy version bump or when the venv is out of date. |
 | `daily-galaxy-tools.yml` | Install new tools and/or test existing tool environments. Controlled by `install_tools` and `test_tools` vars (defaults: skip install, run tests). |
-| `daily-galaxy-upgrade.yml` | Apply static config and run `usegalaxy_eu.tpv_auto_lint` to validate TPV routing rules. Use after modifying any TPV YAML files. |
+| `daily-galaxy-upgrade.yml` | Work in progress: update the Galaxy code, venv and database for a new Galaxy release. |
 | `daily-galaxy-healthcheck.yml` | Run the job healthcheck once (every probe tool, end to end) and fail unless all pass. Use as the check after any deploy. |
 | `daily-update-hosts.yml` | Apply `/etc/hosts` customisations to **all hosts** via `pdg.update_hosts`. Also disables cloud-init host management and ensures the standard localhost block. Run after editing any `group_vars/*/vault_hosts.yml`. |
 
 Typical config-change workflow:
 
 ```bash
-# 1. Push updated config files
+# TPV or tool panel only: no restart
+ansible-playbook playbooks/daily/daily-galaxy-reload-config.yml --limit prodgalaxyservers
+# Any other config file: restarts Galaxy when a file changes
 ansible-playbook playbooks/daily/daily-galaxy-config.yml --limit prodgalaxyservers
-# 2. Restart handlers to apply changes
-ansible-playbook playbooks/daily/daily-galaxy-handlers.yml --limit prodgalaxyservers
 ```
 
 ## Common Operations
