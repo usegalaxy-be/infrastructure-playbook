@@ -85,6 +85,48 @@ tools:
         if: not user
         fail: |
           You must be logged in to use this Galaxy instance
+      # Refuse jobs with an empty sequence, alignment or variant input: tools fail on these anyway.
+      - id: empty_sequence_input
+        if: job is not None and not tool.id.startswith("__")
+        execute: |
+          import re
+          from galaxy.jobs.mapper import JobMappingException
+
+          empty = []
+          for jtid in job.input_datasets:
+              d = jtid.dataset
+              if d is not None and d.dataset.file_size == 0 and re.match(r"(fastq|fasta|bam$|unsorted\.bam$|qname_\w+\.bam$|cram$|vcf|bcf)", d.extension or ""):
+                  empty.append(f"{d.hid}: {d.name}")
+          if empty:
+              raise JobMappingException(
+                  "This input dataset is empty (0 bytes): " + ", ".join(empty) + ". "
+                  "Check the step that created it, or upload the data again."
+              )
+      # Refuse jobs where a text datatype input (e.g. fastqsanger) holds gzip data, which most tools cannot read.
+      # Reads only files on local disk or already in the object store cache, never downloads them.
+      - id: gzip_input_with_uncompressed_datatype
+        if: job is not None and not tool.id.startswith("__")
+        execute: |
+          from galaxy.datatypes.binary import Binary
+          from galaxy.jobs.mapper import JobMappingException
+
+          mislabelled = []
+          for jtid in job.input_datasets[:50]:
+              d = jtid.dataset
+              try:
+                  if d is None or isinstance(d.datatype, Binary) or not d.dataset.file_size:
+                      continue
+                  store = app.object_store.get_concrete_store_by_object_store_id(d.dataset.object_store_id)
+                  with open(store._construct_path(d.dataset, in_cache=True), "rb") as fh:
+                      if fh.read(2) == b"\x1f\x8b":
+                          mislabelled.append(f"{d.hid}: {d.name} ({d.extension})")
+              except Exception:
+                  continue
+          if mislabelled:
+              raise JobMappingException(
+                  "This input dataset is gzip-compressed, but its datatype is for uncompressed data: " + ", ".join(mislabelled) + ". "
+                  "Change the datatype to the compressed one (for example fastqsanger.gz) under Edit dataset attributes, then run the tool again."
+              )
       # data_source tools require a local conda environment
       - id: tool_requires_local_conda
         if: tool.tool_type in ("data_source", "manage_data")
