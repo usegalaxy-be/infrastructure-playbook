@@ -5,6 +5,7 @@ tiaas_redaction_tiaas_dir: /opt/tiaas
 # User that runs the cron.
 tiaas_redaction_user: tiaas
 tiaas_redaction_script: /usr/local/bin/tiaas-redaction
+tiaas_redaction_export_script: /usr/local/bin/tiaas-export
 
 # Redact trainings that ended more than this many days ago.
 tiaas_redaction_days: 365

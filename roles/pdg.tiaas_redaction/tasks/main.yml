@@ -13,6 +13,14 @@
     group: root
     mode: "0755"
 
+- name: Install the TIaaS export script
+  ansible.builtin.template:
+    src: tiaas-export.sh.j2
+    dest: "{{ tiaas_redaction_export_script }}"
+    owner: root
+    group: root
+    mode: "0755"
+
 # Output goes to the journal under the tag tiaas-redaction.
 - name: Schedule the TIaaS redaction
   ansible.builtin.cron:
