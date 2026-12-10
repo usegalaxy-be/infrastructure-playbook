@@ -1,0 +1,14 @@
+---
+# TIaaS install directory, with code/, venv/ and config/.
+tiaas_redaction_tiaas_dir: /opt/tiaas
+
+# User that runs the cron.
+tiaas_redaction_user: tiaas
+tiaas_redaction_script: /usr/local/bin/tiaas-redaction
+
+# Redact trainings that ended more than this many days ago.
+tiaas_redaction_days: 365
+
+tiaas_redaction_cron_enabled: true
+tiaas_redaction_cron_hour: "3"
+tiaas_redaction_cron_minute: "45"

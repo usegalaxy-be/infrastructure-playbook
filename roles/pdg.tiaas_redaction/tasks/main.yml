@@ -1,0 +1,24 @@
+---
+- name: Assert the retention period is a positive number of days
+  ansible.builtin.assert:
+    that:
+      - tiaas_redaction_days | int > 0
+    fail_msg: "tiaas_redaction_days must be a positive number of days."
+
+- name: Install the TIaaS redaction script
+  ansible.builtin.template:
+    src: tiaas-redaction.sh.j2
+    dest: "{{ tiaas_redaction_script }}"
+    owner: root
+    group: root
+    mode: "0755"
+
+# Output goes to the journal under the tag tiaas-redaction.
+- name: Schedule the TIaaS redaction
+  ansible.builtin.cron:
+    name: "TIaaS redaction"
+    user: "{{ tiaas_redaction_user }}"
+    hour: "{{ tiaas_redaction_cron_hour }}"
+    minute: "{{ tiaas_redaction_cron_minute }}"
+    job: "/usr/bin/systemd-cat -t tiaas-redaction {{ tiaas_redaction_script }}"
+    state: "{{ 'present' if tiaas_redaction_cron_enabled | bool else 'absent' }}"

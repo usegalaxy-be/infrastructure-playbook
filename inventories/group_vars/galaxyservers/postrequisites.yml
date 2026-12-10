@@ -23,6 +23,10 @@ galaxy_purged_user_redaction_pghost: "{{ postgres_host }}"
 galaxy_purged_user_redaction_pguser: "{{ postgres_user }}"
 galaxy_purged_user_redaction_pgdatabase: "{{ galaxy_db_name }}"
 
+# pdg.tiaas_redaction
+tiaas_redaction_tiaas_dir: "{{ tiaas_dir }}"
+tiaas_redaction_user: "{{ tiaas_user }}"
+
 # galaxyproject.proftpd
 
 proftpd_galaxy_auth: yes
