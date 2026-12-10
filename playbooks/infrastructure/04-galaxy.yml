@@ -49,6 +49,13 @@
         tags:
           - tpv
 
+  tasks:
+    - ansible.builtin.import_tasks: "{{ playbook_dir }}/../tasks/galaxy-reload-config.yml"
+      become: true
+      become_user: "{{ galaxy_user_name }}"
+      tags:
+        - galaxy-core
+
   post_tasks:
     # Galaxy 26.0 bug: the root package.json stage script uses a single-level glob
     # (cpy 'dist/*' './static/dist') which copies files in dist/ root but does not
