@@ -3,6 +3,7 @@
 _vault_galaxy_prod: "{{ lookup('community.hashi_vault.hashi_vault', 'vsc/prod/data/usegalaxy-be/galaxy/prod') }}"
 vault_id_secret: "{{ _vault_galaxy_prod.vault_id_secret }}"
 vault_galaxy_admin_users: "{{ _vault_galaxy_prod.vault_galaxy_admin_users }}"
+vault_tpv_admin_users: "{{ _vault_galaxy_prod.vault_tpv_admin_users }}"
 vault_tool_admin: "{{ _vault_galaxy_prod.vault_tool_admin }}"
 vault_tool_admin_pass: "{{ _vault_galaxy_prod.vault_tool_admin_pass }}"
 vault_tool_admin_api_key: "{{ _vault_galaxy_prod.vault_tool_admin_api_key }}"
