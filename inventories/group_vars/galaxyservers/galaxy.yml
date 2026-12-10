@@ -262,15 +262,6 @@ galaxy_config_templates:
     dest: "{{ galaxy_config_dir }}/environment.json"
   - src: "{{ galaxy_config_template_src_dir }}/vault_conf.yml.j2"
     dest: "{{ galaxy_config_dir }}/vault_conf.yml"
-
-# Every file in galaxy_config_templates restarts Galaxy when it changes.
-# Files Galaxy reloads by itself go below instead (playbooks/tasks/galaxy-reload-config.yml).
-# TPV files are deployed by usegalaxy_eu.tpv_auto_lint from tpv_configs.
-galaxy_reload_config_templates:
-  - src: "{{ galaxy_config_template_src_dir }}/{{ inventory_hostname }}/tool_conf.xml.j2"
-    dest: "{{ galaxy_config_dir }}/tool_conf.xml"
-  - src: "{{ galaxy_config_template_src_dir }}/tool_conf_interactive.xml.j2"
-    dest: "{{ galaxy_config_dir }}/tool_conf_interactive.xml"
   - src: "{{ galaxy_config_template_src_dir }}/object_store_templates.yml.j2"
     dest: "{{ galaxy_config_dir }}/object_store_templates.yml"
   - src: "{{ galaxy_config_template_src_dir }}/{{ inventory_hostname }}/file_source_templates.yml.j2"
@@ -280,6 +271,15 @@ galaxy_reload_config_templates:
 #TODO: change in gxconfig
   - src: "{{ galaxy_config_template_src_dir }}/tool_data_table_conf.xml.j2"
     dest: "{{ galaxy_config_dir }}/tool_data_table_conf.xml"
+
+# Every file in galaxy_config_templates restarts Galaxy when it changes.
+# Files Galaxy reloads by itself go below instead (playbooks/tasks/galaxy-reload-config.yml).
+# TPV files are deployed by usegalaxy_eu.tpv_auto_lint from tpv_configs.
+galaxy_reload_config_templates:
+  - src: "{{ galaxy_config_template_src_dir }}/{{ inventory_hostname }}/tool_conf.xml.j2"
+    dest: "{{ galaxy_config_dir }}/tool_conf.xml"
+  - src: "{{ galaxy_config_template_src_dir }}/tool_conf_interactive.xml.j2"
+    dest: "{{ galaxy_config_dir }}/tool_conf_interactive.xml"
 
 
 # Galaxy Subdomains
