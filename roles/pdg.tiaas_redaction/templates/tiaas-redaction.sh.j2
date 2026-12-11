@@ -1,0 +1,27 @@
+#!/usr/bin/env bash
+{{ ansible_managed | comment }}
+# Redact the organiser's name and e-mail address of trainings that ended more than
+# {{ tiaas_redaction_days }} days ago. With DRY_RUN=1 it only prints how many it would redact.
+set -euo pipefail
+
+cd {{ (tiaas_redaction_tiaas_dir ~ '/code') | quote }}
+export TIAAS_REDACTION_DAYS={{ tiaas_redaction_days | int }}
+export DRY_RUN="${DRY_RUN:-0}"
+
+exec {{ (tiaas_redaction_tiaas_dir ~ '/venv/bin/python') | quote }} manage.py shell \
+  --pythonpath {{ tiaas_redaction_tiaas_dir | quote }} --command '
+import os
+from datetime import date, timedelta
+from training.models import REDACTION_CODE, Training
+
+cutoff = date.today() - timedelta(days=int(os.environ["TIAAS_REDACTION_DAYS"]))
+old = Training.objects.filter(end__lt=cutoff).exclude(name=REDACTION_CODE)
+if os.environ["DRY_RUN"] == "1":
+    print(f"trainings to redact: {old.count()}")
+else:
+    count = 0
+    for training in old:
+        training._redact()
+        count += 1
+    print(f"trainings redacted: {count}")
+'

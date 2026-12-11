@@ -71,6 +71,10 @@
       - role: galaxyproject.tiaas2
         tags: tiaas
 
+      # Redacts the organiser's name and e-mail address of TIaaS trainings that ended over a year ago, daily
+      - role: pdg.tiaas_redaction
+        tags: tiaas-redaction
+
       # Syncs prod's resolved tool config to shared_data/test so test can consume it
       # instead of installing its own copy. dependencies/ left out pending a size check.
       - role: pdg.rsync_tool_dependencies
