@@ -9,7 +9,7 @@ This role is a stopgap. It can go once TIaaS has a management command for schedu
 Output goes to the journal:
 
 ```bash
-journalctl -t tiaas-redaction
+sudo journalctl -t tiaas-redaction
 ```
 
 To see what a run would change without changing anything:
