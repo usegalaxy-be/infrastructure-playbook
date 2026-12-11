@@ -189,6 +189,24 @@ signal was cron mail, which was queueing undelivered. That cron is now removed
 in both `pdg.postgres-backup` and `igegu.galaxy_extras`, and the alert above
 exists so a silent backup failure cannot repeat.
 
+### Database restore test
+
+```bash
+ssh usegalaxy.be 'cat /opt/backup-restore-test/restore_result'
+ssh usegalaxy.be 'tail -20 /opt/backup-restore-test/logs/restore_test.err /opt/backup-restore-test/logs/submit.log'
+```
+
+Every Sunday at 03:00 a cron on the head submits an HTCondor job that loads the
+newest dump into an empty PostgreSQL 15 on a worker. It then checks that users,
+histories and jobs are there and that the newest job is less than 48 hours
+older than the dump. The job runs as `pgrestore` (UID 1010), which exists on the
+heads and the workers. It writes `/opt/backup-restore-test/restore_result`, and
+`galaxy-backup-freshness` reports the age of the last passed test as
+`restore_age_hours`.
+
+`be-backup-restore-test` (warning) fires when the last test failed (`-1`) or
+none has passed for 8 days.
+
 ## Adding an alert
 
 1. Pick the tier from the table above.

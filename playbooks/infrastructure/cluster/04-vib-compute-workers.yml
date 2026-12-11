@@ -83,6 +83,10 @@
         create_home: true
       tags: base
 
+    - name: Create the database restore test user
+      ansible.builtin.import_tasks: ../tasks/backup_restore_user.yml
+      tags: [base, backup-restore-user]
+
     - name: Remove previous HTCondor installation
       package:
         name: condor

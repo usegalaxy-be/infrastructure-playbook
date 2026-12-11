@@ -1,0 +1,17 @@
+# HTCondor submit file for the database restore test. The dump path comes from
+# run_restore_test.sh: condor_submit -append "dump = <path>" restore_test.sub
+executable = {{ backup_restore_dir }}/restore_test.sh
+arguments = $Fnx(dump) {{ backup_restore_image_file | basename }}
+transfer_input_files = $(dump), {{ backup_restore_image_file }}
+should_transfer_files = YES
+when_to_transfer_output = ON_EXIT
+transfer_output_files = restore_result
+output = {{ backup_restore_dir }}/logs/restore_test.out
+error = {{ backup_restore_dir }}/logs/restore_test.err
+log = {{ backup_restore_dir }}/logs/restore_test.log
+request_cpus = {{ backup_restore_request_cpus }}
+request_memory = {{ backup_restore_request_memory }}
+request_disk = {{ backup_restore_request_disk }}
+# Held jobs and jobs still waiting after a day are removed; the missing result then shows as a stale test.
+periodic_remove = (JobStatus == 5) || (JobStatus == 1 && time() - QDate > 86400)
+queue

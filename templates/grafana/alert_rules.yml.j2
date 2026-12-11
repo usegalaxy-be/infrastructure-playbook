@@ -1767,6 +1767,73 @@ groups:
             ssh usegalaxy.be 'tail -20 ~/cron.log'
             ssh usegalaxy.be '/srv/galaxy/shared/database/backup/scripts/backup_db.sh'
 
+  # ── Database Restore Test ────────────────────────────────────────────────────
+  # Data source: galaxy-backup-freshness (telegraf exec, hourly) → galaxy_backup.
+  # restore_age_hours is -1 when the last weekly restore test failed or none
+  # has passed yet, so outside_range fires on the first failure too.
+  - orgId: 1
+    name: Database Restore Test
+    folder: Galaxy Alerts
+    interval: 10m
+    rules:
+
+      - uid: be-backup-restore-test
+        title: DB Restore Test Failing (prod)
+        condition: B
+        data:
+          - refId: A
+            relativeTimeRange:
+              from: 10800
+              to: 0
+            datasourceUid: be-galaxy-new
+            model:
+              datasource:
+                type: influxdb
+                uid: be-galaxy-new
+              hide: false
+              rawQuery: true
+              query: >-
+                SELECT last("restore_age_hours") FROM "galaxy_backup"
+                WHERE "host" = 'usegalaxy.be' AND $timeFilter
+              refId: A
+          - refId: B
+            relativeTimeRange:
+              from: 0
+              to: 0
+            datasourceUid: __expr__
+            model:
+              type: classic_conditions
+              refId: B
+              datasource:
+                name: Expression
+                type: __expr__
+                uid: __expr__
+              conditions:
+                - evaluator:
+                    type: outside_range
+                    params: [0, 192]
+                  operator:
+                    type: and
+                  query:
+                    params: [A]
+                  reducer:
+                    type: last
+                    params: []
+                  type: query
+        noDataState: Alerting
+        execErrState: Error
+        for: 30m
+        labels:
+          severity: warning
+          env: prod
+        annotations:
+          summary: The weekly database restore test failed or has not passed in 8 days
+          description: >-
+            The last restore of a database dump into a test PostgreSQL failed,
+            or no restore test has passed for more than 8 days.
+            ssh usegalaxy.be 'cat /opt/backup-restore-test/restore_result'
+            ssh usegalaxy.be 'tail -20 /opt/backup-restore-test/logs/restore_test.err /opt/backup-restore-test/logs/submit.log'
+
   # ── Failed systemd units ─────────────────────────────────────────────────────
   # Data source: galaxy_failed_unit (galaxy-failed-units exec script), one point
   # per failed unit tagged with its name. GROUP BY "unit" gives one alert instance

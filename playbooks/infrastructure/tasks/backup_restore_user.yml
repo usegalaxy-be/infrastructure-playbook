@@ -1,0 +1,15 @@
+---
+# Account the weekly database restore test job runs as on the workers
+# (pdg.postgres-backup, tasks/restore_test.yml). Same UID as on the heads.
+- name: Create the restore test group
+  ansible.builtin.group:
+    name: "{{ backup_restore_user }}"
+    gid: "{{ backup_restore_uid }}"
+
+- name: Create the restore test user
+  ansible.builtin.user:
+    name: "{{ backup_restore_user }}"
+    uid: "{{ backup_restore_uid }}"
+    group: "{{ backup_restore_user }}"
+    create_home: false
+    shell: /sbin/nologin
