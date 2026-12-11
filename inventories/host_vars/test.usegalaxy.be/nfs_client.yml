@@ -10,6 +10,8 @@ autofs_mounts:
     map_options: "nfsvers=3 browse"
     conf:
       - "database      -rw,hard,intr,nosuid,quota,local_lock=all  {{ nfs_server_address }}:/data/share/test/database"
+      # Database and config backups; not mounted on the workers
+      - "backup        -rw,hard,intr,nosuid,quota  {{ nfs_server_address }}:/data/share/test/backup"
       - "server        -rw,hard,intr,nosuid,quota  {{ nfs_server_address }}:/data/share/test/server"
       - "venv          -rw,hard,intr,nosuid,quota  {{ nfs_server_address }}:/data/share/test/venv"
       - "local_tools   -rw,hard,intr,nosuid,quota  {{ nfs_server_address }}:/data/share/test/local_tools"
