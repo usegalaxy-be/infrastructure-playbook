@@ -63,3 +63,19 @@ prometheus_bearer_token_output: "{{ minio_etc_dir }}/prometheus_bearer.json"
 
 # Environment variables to use when calling Pip
 minio_pip_environment_vars: {}
+# Weekly restore test of the newest dump (tasks/restore_test.yml)
+backup_restore_test_enabled: false
+backup_restore_user: pgrestore
+backup_restore_uid: 1010
+backup_restore_dir: /opt/backup-restore-test
+backup_restore_image: docker://postgres:15
+backup_restore_image_file: "{{ backup_restore_dir }}/postgres-15.sif"
+backup_restore_request_cpus: 2
+backup_restore_request_memory: 4GB
+backup_restore_request_disk: 40GB
+backup_restore_max_job_age_hours: 48
+# The job stops when the worker has less free disk than this (execute folder is on the root disk).
+backup_restore_min_free_gb: 30
+backup_restore_cron_weekday: 0
+backup_restore_cron_hour: 3
+backup_restore_cron_minute: 0

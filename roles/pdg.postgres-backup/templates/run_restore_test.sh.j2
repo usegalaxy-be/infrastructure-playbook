@@ -1,0 +1,18 @@
+#!/bin/bash
+# Submits the restore test of the newest database dump to HTCondor (cron, weekly).
+set -euo pipefail
+cd {{ backup_restore_dir }}
+
+if [[ -n "$(condor_q -constraint 'JobBatchName == "backup-restore-test"' -af ClusterId)" ]]; then
+    echo "$(date '+%F %T') previous restore test still queued, not submitting"
+    exit 0
+fi
+
+dump=$(find {{ backup_path }} -maxdepth 1 -name '*.pgsql.gz' -printf '%T@ %p\n' | sort -rn | head -1 | cut -d' ' -f2-)
+if [[ -z "$dump" ]]; then
+    echo "$(date '+%F %T') no dump found in {{ backup_path }}" >&2
+    exit 1
+fi
+
+echo "$(date '+%F %T') submitting restore test of $dump"
+condor_submit -batch-name backup-restore-test -append "dump = $dump" restore_test.sub

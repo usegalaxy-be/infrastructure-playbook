@@ -288,11 +288,11 @@ telegraf_plugins_extra:
       - data_format = "influx"
       - interval = "1h"
 
-  # Age of the last local dump and the last successful offsite (MinIO) upload
+  # Age of the last local dump, the last successful offsite (MinIO) upload and the last passed restore test
   galaxy_backup_freshness:
     plugin: "exec"
     config:
-      - commands = [["/usr/bin/galaxy-backup-freshness", "{{ backup_path }}"]]
+      - commands = [["/usr/bin/galaxy-backup-freshness", "{{ backup_path }}", "{{ backup_restore_dir }}/restore_result"]]
       - timeout = "30s"
       - data_format = "influx"
       - interval = "1h"
