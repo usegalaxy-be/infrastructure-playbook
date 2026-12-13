@@ -1,8 +1,8 @@
 ---
-# Deploy TPV rules only (usegalaxy_eu.tpv_auto_lint).
-# Does not touch Galaxy config files. Use when only TPV routing rules have changed.
+# Deploy the config files Galaxy reloads without a restart: TPV rules (usegalaxy_eu.tpv_auto_lint)
+# and the tool panel files (galaxy_reload_config_templates). Does not restart Galaxy.
 
-- name: TPV Configuration Update
+- name: Galaxy reloadable configuration update
   hosts: galaxyservers
   become_user: galaxy_master
   vars:
@@ -27,6 +27,8 @@
     - role: usegalaxy_eu.tpv_auto_lint
       # become: true
       # become_user: "{{ galaxy_user_name }}"
+  tasks:
+    - ansible.builtin.import_tasks: "{{ playbook_dir }}/../tasks/galaxy-reload-config.yml"
   handlers:
   #TODO: Include a handler to reload toolbox
 

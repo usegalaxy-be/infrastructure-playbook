@@ -15,7 +15,7 @@ server_names:
   - "monitoring.usegalaxy.be"
   # - "covid19.usegalaxy.be"
 
-certbot_admin_email: paul.degeest@vib.be
+certbot_admin_email: datacore.galaxy@vib.be
 certbot_virtualenv_package_name: python3
 certbot_virtualenv_command: "python3 -m venv"
 

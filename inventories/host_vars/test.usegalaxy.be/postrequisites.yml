@@ -27,3 +27,6 @@ condor_hairpin_own_ip: "{{ _vault_device_ips.test_usegalaxy_be_ip }}"
 condor_peer_schedd_dnat:
   - floating_ip: "{{ _vault_device_ips.usegalaxy_be_vip_ip }}"   # prod head VSC floating IP (CM + negotiator)
     vm_ip: "{{ _vault_device_ips.usegalaxy_be_ip }}"           # prod head VM-network IP
+
+# pdg.tiaas_redaction: test TIaaS uses the prod database, so only prod runs the cron
+tiaas_redaction_cron_enabled: false

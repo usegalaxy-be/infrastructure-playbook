@@ -18,9 +18,11 @@ users:
       # letting jobs fall through to general destinations when no VIB one matches.
       prefer:
         - vib-users
-  # Actual users               
-  paul.degeest@psb.ugent.be:
+  # Actual users
+{% for email in vault_tpv_admin_users.split(',') | map('trim') | select %}
+  '{{ email }}':
     inherits: admin_users
+{% endfor %}
   tool_admin@test.be:
     params:
       # singularity_enabled: true
@@ -49,7 +51,7 @@ users:
         params:
           priority: "{{ tpv_training_priority | default(10) }}"
 {% endfor %}
-  # paul.degeest@vib.be:
+  # user@example.org:
     # rules:
     # - id: debug
     #   if: "True"

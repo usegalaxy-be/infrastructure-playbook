@@ -566,7 +566,7 @@ tools:
   # round trip to NCBI's SDL resolver, so every run fails instantly with "Failed to
   # call external services." Use NCBI_SETTINGS (not NCBI_VDB_CONFIG) to redirect
   # just the user-settings layer to a copy of the same settings with a corrected
-  # timeout, deployed by daily-tpv-config.yml from
+  # timeout, deployed by daily-galaxy-reload-config.yml from
   # files/galaxy/config/tpv/sra_tools_ncbi_override.kfg. NCBI_SETTINGS still loads
   # through ncbi-vdb's normal cascade (see libs/kfg/config.c), so the container's
   # own default.kfg (needed for RefSeq/WGS reference resolution) still loads too —

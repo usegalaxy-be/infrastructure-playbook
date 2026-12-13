@@ -102,6 +102,20 @@
         - /data/share/prod/venv
         - /data/share/prod/local_tools
 
+    # Database and config backups. Only the heads mount these, never the workers,
+    # since Galaxy jobs run as the same user.
+    - name: Create the backup directories
+      file:
+        path: "{{ item }}"
+        state: directory
+        owner: "{{ galaxy_user_name }}"
+        group: "{{ galaxy_user_name }}"
+        mode: "0750"
+      loop:
+        - /data/share/test/backup
+        - /data/share/prod/backup
+      tags: backup-dirs
+
   roles:
     - role: geerlingguy.nfs
 

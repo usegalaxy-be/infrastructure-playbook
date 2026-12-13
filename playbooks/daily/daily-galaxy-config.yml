@@ -1,6 +1,7 @@
 ---
 # Deploy Galaxy config files (galaxy.yml, tool configs, local tools) and lint TPV rules.
-# Runs galaxyproject.galaxy static_setup + usegalaxy_eu.tpv_auto_lint. No code update, no restart.
+# Runs galaxyproject.galaxy static_setup + usegalaxy_eu.tpv_auto_lint. No code update.
+# Restarts Galaxy when a file in galaxy_config_files or galaxy_config_templates changes.
 
 - name: Galaxy Configuration Update
   hosts: galaxyservers
@@ -41,5 +42,7 @@
     - role: usegalaxy_eu.tpv_auto_lint
       # become: true
       # become_user: "{{ galaxy_user_name }}"
+  tasks:
+    - ansible.builtin.import_tasks: "{{ playbook_dir }}/../tasks/galaxy-reload-config.yml"
   handlers:
   #TODO: Include a handler to reload toolbox

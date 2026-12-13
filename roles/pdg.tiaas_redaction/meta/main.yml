@@ -1,0 +1,13 @@
+---
+galaxy_info:
+  author: pdg
+  description: Redact the organiser's name and e-mail address of old TIaaS training requests, daily
+  license: MIT
+  min_ansible_version: "2.15"
+  galaxy_tags:
+    - galaxy
+    - tiaas
+    - gdpr
+    - cleanup
+
+dependencies: []
