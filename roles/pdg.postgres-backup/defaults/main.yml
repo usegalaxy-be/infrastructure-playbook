@@ -76,6 +76,8 @@ backup_restore_request_disk: 40GB
 backup_restore_max_job_age_hours: 48
 # The job stops when the worker has less free disk than this (execute folder is on the root disk).
 backup_restore_min_free_gb: 30
+# Extra lines for the HTCondor submit file, e.g. to pick which workers run the job.
+backup_restore_submit_extra: []
 backup_restore_cron_weekday: 0
 backup_restore_cron_hour: 3
 backup_restore_cron_minute: 0

@@ -200,7 +200,9 @@ Every Sunday at 03:00 a cron on the head submits an HTCondor job that loads the
 newest dump into an empty PostgreSQL 15 on a worker. It then checks that users,
 histories and jobs are there and that the newest job is less than 48 hours
 older than the dump. The worker's execute folder is on its root disk, so the
-job stops without restoring when less than 30 GB is free there. The job runs as
+job stops without restoring when less than 30 GB is free there. On prod the job
+runs on the VIB workers only, because the VSC workers cannot reach the address
+the prod head advertises for HTCondor file transfer. The job runs as
 `pgrestore` (UID 1010), which exists on the heads and the workers. It writes `/opt/backup-restore-test/restore_result`, and
 `galaxy-backup-freshness` reports the age of the last passed test as
 `restore_age_hours`.

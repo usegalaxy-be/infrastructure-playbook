@@ -11,3 +11,9 @@ condor_peer_schedd_dnat:
   - floating_ip: "{{ lookup('community.hashi_vault.hashi_vault', 'vsc/prod/data/usegalaxy-be/network/device_ips').test_usegalaxy_be_vip_ip }}"   # test head VSC floating IP
     vm_ip: "{{ lookup('community.hashi_vault.hashi_vault', 'vsc/prod/data/usegalaxy-be/network/device_ips').test_usegalaxy_be_ip }}"           # test head VM-network IP
 
+# The VSC workers cannot reach the address the prod head advertises to HTCondor
+# (its floating IP, TCP_FORWARDING_HOST), so file transfer from prod only works
+# on the VIB workers. They take jobs marked as VIB jobs.
+backup_restore_submit_extra:
+  - '+GalaxyGroup = "vib"'
+  - 'requirements = regexp("-vib$", Machine)'

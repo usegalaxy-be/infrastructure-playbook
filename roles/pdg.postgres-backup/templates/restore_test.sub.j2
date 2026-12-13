@@ -16,4 +16,7 @@ request_disk = {{ backup_restore_request_disk }}
 # times (e.g. no file transfer to the worker) are removed; the missing result
 # then shows as a stale test.
 periodic_remove = (JobStatus == 5) || (JobStatus == 1 && time() - QDate > 86400) || (NumShadowStarts > 3)
+{% for line in backup_restore_submit_extra %}
+{{ line }}
+{% endfor %}
 queue
