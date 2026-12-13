@@ -13,6 +13,13 @@ keep_oldest_db_backups: 0
 keep_daily_months_backups: 1
 keep_monthly_months_backups: 12
 
+# Weekly restore test of the newest dump. The user and UID also exist on the
+# workers, where the HTCondor job runs (playbooks/infrastructure/tasks/backup_restore_user.yml).
+backup_restore_test_enabled: true
+backup_restore_user: pgrestore
+backup_restore_uid: 1010
+backup_restore_dir: /opt/backup-restore-test
+
 # Minio vars for external backup duplication
 minio_client_release: "20240731155833.0.0-1"
 minio_alias: "vibminio"

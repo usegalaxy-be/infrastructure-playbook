@@ -5,3 +5,8 @@
 # Deploy postgres back up scripts
 - name: Setup postgres backup
   include_tasks: backup.yml
+
+# Weekly restore test of the newest dump
+- name: Setup restore test
+  include_tasks: restore_test.yml
+  when: backup_restore_test_enabled | bool

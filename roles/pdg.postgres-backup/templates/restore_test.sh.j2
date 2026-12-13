@@ -1,0 +1,79 @@
+#!/bin/bash
+# Restore test of one database dump, run as an HTCondor job on a worker.
+# Loads the dump into a throwaway PostgreSQL in Apptainer and runs a few checks.
+# Always writes restore_result (transferred back to the head):
+#   <epoch> <ok|fail> <dump file> <seconds> <details>
+#
+# Usage: restore_test.sh <dump file> <image file>
+
+set -euo pipefail
+
+dump="$1"
+image="$2"
+cd "$_CONDOR_SCRATCH_DIR"
+
+start=$(date +%s)
+status=fail
+details="-"
+
+finish() {
+    printf '%s %s %s %s %s\n' "$(date +%s)" "$status" "$dump" "$(( $(date +%s) - start ))" "${details:--}" > restore_result
+    rm -rf pgdata pgrun "$dump"
+}
+trap finish EXIT
+
+# Roles the dump assigns owners or grants to; the restore stops on the first error without them.
+roles=$(zcat "$dump" | grep -oP '^(ALTER .* OWNER TO|GRANT .* TO) \K[a-z_][a-z0-9_]*(?=;)' | sort -u | grep -vx postgres || true)
+
+# Dump time from the file name (Galaxy-<instance>-YYYYmmdd-HHMMSS.pgsql.gz), for the newest-job check.
+stamp=$(grep -oP '\d{8}-\d{6}(?=\.pgsql\.gz$)' <<<"$dump")
+dump_epoch=$(date -d "${stamp:0:8} ${stamp:9:2}:${stamp:11:2}:${stamp:13:2}" +%s)
+
+# The execute folder is on the worker's root disk: stop rather than fill it.
+avail_gb=$(df -BG --output=avail . | tail -1 | tr -dc '0-9')
+if (( avail_gb < {{ backup_restore_min_free_gb }} )); then
+    details="low_disk avail_gb=$avail_gb"
+    echo "restore_test: only ${avail_gb} GB free, need {{ backup_restore_min_free_gb }}" >&2
+    exit 1
+fi
+
+mkdir pgdata pgrun
+
+# One exec for the whole run: the container's PID namespace ends with it, and so would PostgreSQL.
+# With wal_level=minimal and a single transaction, PostgreSQL writes the
+# restored tables without WAL, which saves disk and time.
+details=$(apptainer exec --cleanenv --containall \
+    --env "ROLES=${roles//$'\n'/ }" --env "DUMP=/work/$dump" \
+    -B "$PWD/pgdata:/pgdata,$PWD/pgrun:/var/run/postgresql,$PWD:/work" \
+    "$image" bash -c '
+set -euo pipefail
+initdb -D /pgdata -U postgres --auth=trust >/dev/null
+pg_ctl -D /pgdata -l /work/postgres.log -w -t 300 \
+    -o "-c listen_addresses= -c fsync=off -c full_page_writes=off -c synchronous_commit=off -c wal_level=minimal -c max_wal_senders=0 -c archive_mode=off -c maintenance_work_mem=512MB" \
+    start >/dev/null
+trap "pg_ctl -D /pgdata -m immediate stop >/dev/null 2>&1 || true" EXIT
+for r in $ROLES; do psql -U postgres -qc "CREATE ROLE \"$r\"" >&2; done
+createdb -U postgres restore
+zcat "$DUMP" | psql -U postgres -d restore -v ON_ERROR_STOP=1 --single-transaction -q -o /dev/null
+psql -U postgres -d restore -v ON_ERROR_STOP=1 -At -F " " -c "
+    SELECT
+        (SELECT version_num FROM alembic_version),
+        (SELECT count(*) FROM galaxy_user),
+        (SELECT count(*) FROM history),
+        (SELECT count(*) FROM job),
+        (SELECT coalesce(extract(epoch FROM max(create_time))::bigint, 0) FROM job)"
+')
+
+read -r alembic users histories jobs newest_job <<<"$details"
+newest_job_age_h=$(( (dump_epoch - newest_job) / 3600 ))
+pgdata_gb=$(du -s -BG pgdata | tr -dc '0-9')
+details="alembic=$alembic users=$users histories=$histories jobs=$jobs newest_job_age_h=$newest_job_age_h pgdata_gb=$pgdata_gb avail_gb=$avail_gb"
+echo "$details"
+
+# Galaxy stores times in UTC and the dump name uses local time, so allow some slack.
+if (( users > 0 && histories > 0 && jobs > 0 && newest_job_age_h < {{ backup_restore_max_job_age_hours }} )); then
+    status=ok
+else
+    echo "restore_test: checks failed" >&2
+    exit 1
+fi

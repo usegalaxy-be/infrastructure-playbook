@@ -55,6 +55,9 @@
         name: "{{ galaxy_user_name }}"
         groups: condor,docker
         append: true
+    - name: Create the database restore test user
+      ansible.builtin.import_tasks: ../tasks/backup_restore_user.yml
+      tags: [base, backup-restore-user]
     - name: Remove previous installation
       package:
         name: condor

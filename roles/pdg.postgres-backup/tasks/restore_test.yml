@@ -1,0 +1,63 @@
+---
+# Weekly restore test: a cron on the head submits an HTCondor job that loads the
+# newest dump into a throwaway PostgreSQL on a worker. The job runs as its own
+# user, which must exist with the same UID on the workers
+# (playbooks/infrastructure/tasks/backup_restore_user.yml).
+
+- name: Create the restore test group
+  ansible.builtin.group:
+    name: "{{ backup_restore_user }}"
+    gid: "{{ backup_restore_uid }}"
+
+# Member of the Galaxy group to read the dumps in backup_path (mode 0750).
+- name: Create the restore test user
+  ansible.builtin.user:
+    name: "{{ backup_restore_user }}"
+    uid: "{{ backup_restore_uid }}"
+    group: "{{ backup_restore_user }}"
+    groups: "{{ galaxy_group.name }}"
+    append: true
+    home: "{{ backup_restore_dir }}"
+    create_home: false
+    shell: /sbin/nologin
+
+- name: Create the restore test directories
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    owner: "{{ backup_restore_user }}"
+    group: "{{ backup_restore_user }}"
+    mode: "0755"
+  loop:
+    - "{{ backup_restore_dir }}"
+    - "{{ backup_restore_dir }}/logs"
+
+- name: Build the PostgreSQL image for the restore test
+  ansible.builtin.command:
+    cmd: "apptainer build {{ backup_restore_image_file }} {{ backup_restore_image }}"
+    creates: "{{ backup_restore_image_file }}"
+  environment:
+    APPTAINER_CACHEDIR: "{{ backup_restore_dir }}/.apptainer-cache"
+  become: true
+  become_user: "{{ backup_restore_user }}"
+
+- name: Install the restore test scripts
+  ansible.builtin.template:
+    src: "{{ item }}.j2"
+    dest: "{{ backup_restore_dir }}/{{ item }}"
+    owner: "{{ backup_restore_user }}"
+    group: "{{ backup_restore_user }}"
+    mode: "{{ '0644' if item.endswith('.sub') else '0755' }}"
+  loop:
+    - restore_test.sh
+    - restore_test.sub
+    - run_restore_test.sh
+
+- name: Schedule the restore test
+  ansible.builtin.cron:
+    name: postgres_restore_test
+    user: "{{ backup_restore_user }}"
+    weekday: "{{ backup_restore_cron_weekday }}"
+    hour: "{{ backup_restore_cron_hour }}"
+    minute: "{{ backup_restore_cron_minute }}"
+    job: "{{ backup_restore_dir }}/run_restore_test.sh >> {{ backup_restore_dir }}/logs/submit.log 2>&1"

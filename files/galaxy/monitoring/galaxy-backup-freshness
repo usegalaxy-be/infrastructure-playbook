@@ -4,16 +4,19 @@
 # local dump and the offsite copy. The offsite figure comes from a marker file
 # that backup_db.sh writes only after the upload command exits 0, so a failed
 # upload shows up as a stale age rather than as nothing at all.
+# With a second argument it also reports the age of the last weekly restore
+# test that passed (restore_result, written by the restore test job).
 # Outputs InfluxDB line protocol.
 #
 # Deployed to: /usr/bin/galaxy-backup-freshness
 # Telegraf exec plugin interval: 1h
 #
-# Usage: galaxy-backup-freshness <backup_dir>
+# Usage: galaxy-backup-freshness <backup_dir> [restore_result]
 
 set -o pipefail
 
-backup_dir="${1:?usage: galaxy-backup-freshness <backup_dir>}"
+backup_dir="${1:?usage: galaxy-backup-freshness <backup_dir> [restore_result]}"
+restore_result="${2:-}"
 marker="${backup_dir}/.last_offsite_backup"
 now=$(date +%s)
 
@@ -40,5 +43,20 @@ else
     local_bytes=0
 fi
 
-printf 'galaxy_backup offsite_age_hours=%di,offsite_bytes=%di,local_age_hours=%di,local_bytes=%di\n' \
-    "$offsite_age" "$offsite_bytes" "$local_age" "$local_bytes"
+fields=$(printf 'offsite_age_hours=%di,offsite_bytes=%di,local_age_hours=%di,local_bytes=%di' \
+    "$offsite_age" "$offsite_bytes" "$local_age" "$local_bytes")
+
+# Restore test: "<epoch> <ok|fail> <dump> <seconds> <details>". A failed or
+# missing test reports -1, so the alert fires on the first failure.
+if [[ -n "$restore_result" ]]; then
+    restore_age=-1
+    restore_seconds=0
+    if [[ -r "$restore_result" ]] && read -r r_epoch r_status _ r_seconds _ < "$restore_result" \
+        && [[ "$r_status" == ok ]]; then
+        restore_age=$(( (now - r_epoch) / 3600 ))
+        restore_seconds=$(( r_seconds + 0 ))
+    fi
+    fields+=$(printf ',restore_age_hours=%di,restore_seconds=%di' "$restore_age" "$restore_seconds")
+fi
+
+printf 'galaxy_backup %s\n' "$fields"
